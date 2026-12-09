@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AppointmentBooking.Api/AppointmentBooking.Api.csproj" />
+    <Project Path="src/AppointmentBooking.Application/AppointmentBooking.Application.csproj" />
+    <Project Path="src/AppointmentBooking.Domain/AppointmentBooking.Domain.csproj" />
+    <Project Path="src/AppointmentBooking.Infrastructure/AppointmentBooking.Infrastructure.csproj" />
+  </Folder>
+</Solution>
