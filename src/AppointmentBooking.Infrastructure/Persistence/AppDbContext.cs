@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Service> Services => Set<Service>();
     public DbSet<WorkingHour> WorkingHours => Set<WorkingHour>();
     public DbSet<BlockedTime> BlockedTimes => Set<BlockedTime>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 }
 
 
