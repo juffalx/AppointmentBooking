@@ -2,13 +2,20 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using AppointmentBooking.Api.Middleware;
+using AppointmentBooking.Api.Services;
 using AppointmentBooking.Application.Auth;
+using AppointmentBooking.Application.Categories;
+using AppointmentBooking.Application.Common;
+using AppointmentBooking.Domain.Entities;
+using AppointmentBooking.Domain.Enums;
+using AppointmentBooking.Infrastructure.Categories;
 using AppointmentBooking.Infrastructure.Identity;
 using AppointmentBooking.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,8 +23,30 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddOpenApi();
-
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, ct) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
+        {
+            ["Bearer"] = new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
+            }
+        };
+        document.Security =
+        [
+            new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            }
+        ];
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -55,6 +84,10 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
 // !------------------------------------------------------------
 var app = builder.Build();
 // !------------------------------------------------------------
@@ -85,6 +118,29 @@ using (var scope = app.Services.CreateScope())
             await roleManager.CreateAsync(new IdentityRole<Guid>(role));
     }
 }
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+    foreach (var role in Enum.GetNames<UserRole>())
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole<Guid>(role));
+    }
+
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!await db.Categories.AnyAsync())
+    {
+        db.Categories.AddRange(
+            new Category { Name = "Barber" },
+            new Category { Name = "Doctor" },
+            new Category { Name = "Tutor" },
+            new Category { Name = "Mechanic" });
+        await db.SaveChangesAsync();
+    }
+}
+
+app.Run();
 // !------------------------------------------------------------
 
 app.Run();
