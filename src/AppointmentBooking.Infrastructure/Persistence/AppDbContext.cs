@@ -15,3 +15,14 @@ public class AppDbContext : DbContext
     public DbSet<WorkingHour> WorkingHours => Set<WorkingHour>();
     public DbSet<BlockedTime> BlockedTimes => Set<BlockedTime>();
 }
+
+
+// Your AppDbContext class is the bridge between your C# domain entities and 
+// your PostgreSQL database via EF Core:
+
+// Inherits from DbContext: Gives you EF Core's change tracking, 
+// LINQ-to-SQL translation, and 
+// database session management
+
+// DbSet  የሚለው Each property represents a database table mapped to an entity ስለዚ 
+// database ላይ ተመሳሳይ ከላይ ያሉትን ቴብሎችን እናገኛቸዋለ፤ doc ፎልደር ውስጥ ሙሉ ዳታቤዝ ፎቶ አለ 
