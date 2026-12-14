@@ -19,9 +19,11 @@ using AppointmentBooking.Infrastructure.Persistence;
 using AppointmentBooking.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -96,11 +98,33 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IServiceCatalog, ServiceCatalog>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Host.UseSerilog((context, config) => config
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day));
 
+builder.Services.AddCors(options =>
+    options.AddPolicy("frontend", policy => policy
+        .WithOrigins("http://localhost:3000", "http://localhost:5173")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth", limiter =>
+    {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+    });
+});
 
 // !------------------------------------------------------------
 var app = builder.Build();
 // !------------------------------------------------------------
+
+app.UseSerilogRequestLogging();
+
 app.UseMiddleware<ExceptionMiddleware>();
 
 // Configure the HTTP request pipeline.
@@ -110,6 +134,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options =>
         options.SwaggerEndpoint("/openapi/v1.json", "Appointment Booking API"));
 }
+app.UseCors("frontend");
+
+app.UseRateLimiter();
 
 app.UseHttpsRedirection();
 
@@ -150,8 +177,8 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.Run();
-// !------------------------------------------------------------
 
+
+// !------------------------------------------------------------
 app.Run();
 // !------------------------------------------------------------
