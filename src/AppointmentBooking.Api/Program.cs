@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using AppointmentBooking.Api.Middleware;
 using AppointmentBooking.Api.Services;
+using AppointmentBooking.Application.Appointments;
 using AppointmentBooking.Application.Auth;
 using AppointmentBooking.Application.Availability;
 using AppointmentBooking.Application.Categories;
@@ -10,6 +11,7 @@ using AppointmentBooking.Application.Common;
 using AppointmentBooking.Application.Services;
 using AppointmentBooking.Domain.Entities;
 using AppointmentBooking.Domain.Enums;
+using AppointmentBooking.Infrastructure.Appointments;
 using AppointmentBooking.Infrastructure.Availability;
 using AppointmentBooking.Infrastructure.Categories;
 using AppointmentBooking.Infrastructure.Identity;
@@ -93,7 +95,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IServiceCatalog, ServiceCatalog>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
-
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 
 // !------------------------------------------------------------
