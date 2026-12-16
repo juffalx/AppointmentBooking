@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using AppointmentBooking.Application.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -27,5 +29,29 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {
         return Ok(await _auth.LoginAsync(request));
+    }
+
+    [HttpPost("refresh")]
+    public async Task<ActionResult<AuthResponse>> Refresh(RefreshRequest request)
+    {
+        return Ok(await _auth.RefreshAsync(request));
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(RefreshRequest request)
+    {
+        await _auth.LogoutAsync(request);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public ActionResult Me()
+    {
+        return Ok(new
+        {
+            userId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            role = User.FindFirstValue(ClaimTypes.Role)
+        });
     }
 }

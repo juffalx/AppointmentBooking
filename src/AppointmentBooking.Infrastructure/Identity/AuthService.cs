@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using AppointmentBooking.Application.Auth;
 using AppointmentBooking.Application.Common;
@@ -7,6 +8,7 @@ using AppointmentBooking.Domain.Entities;
 using AppointmentBooking.Domain.Enums;
 using AppointmentBooking.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -65,10 +67,52 @@ public class AuthService : IAuthService
             throw new AppException("Email or password is wrong.", 401);
 
         var roles = await _userManager.GetRolesAsync(user);
-        return CreateToken(user, roles.First());
+        return await IssueTokensAsync(user, roles.First());
     }
 
-    private AuthResponse CreateToken(ApplicationUser user, string role)
+    public async Task<AuthResponse> RefreshAsync(RefreshRequest request)
+    {
+        var hash = Hash(request.RefreshToken);
+        var stored = await _db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
+        if (stored == null)
+            throw new AppException("Invalid refresh token.", 401);
+
+        if (stored.RevokedAt != null)
+        {
+            var active = await _db.RefreshTokens
+                .Where(t => t.UserId == stored.UserId && t.RevokedAt == null)
+                .ToListAsync();
+            foreach (var token in active)
+                token.RevokedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            throw new AppException("Invalid refresh token.", 401);
+        }
+
+        if (stored.ExpiresAt <= DateTime.UtcNow)
+            throw new AppException("Refresh token expired. Please log in again.", 401);
+
+        var user = await _userManager.FindByIdAsync(stored.UserId.ToString());
+        if (user == null)
+            throw new AppException("Invalid refresh token.", 401);
+
+        stored.RevokedAt = DateTime.UtcNow;
+        var roles = await _userManager.GetRolesAsync(user);
+        return await IssueTokensAsync(user, roles.First());
+    }
+
+    public async Task LogoutAsync(RefreshRequest request)
+    {
+        var hash = Hash(request.RefreshToken);
+        var stored = await _db.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.RevokedAt == null);
+        if (stored != null)
+        {
+            stored.RevokedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+        }
+    }
+
+    private async Task<AuthResponse> IssueTokensAsync(ApplicationUser user, string role)
     {
         var claims = new List<Claim>
         {
@@ -81,10 +125,26 @@ public class AuthService : IAuthService
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var expires = DateTime.UtcNow.AddMinutes(_jwt.ExpiryMinutes);
 
-        var token = new JwtSecurityToken(
+        var jwtToken = new JwtSecurityToken(
             _jwt.Issuer, _jwt.Audience, claims,
             expires: expires, signingCredentials: credentials);
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
 
-        return new AuthResponse(new JwtSecurityTokenHandler().WriteToken(token), expires, role);
+        var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        _db.RefreshTokens.Add(new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            TokenHash = Hash(refreshToken),
+            ExpiresAt = DateTime.UtcNow.AddDays(_jwt.RefreshExpiryDays)
+        });
+        await _db.SaveChangesAsync();
+
+        return new AuthResponse(accessToken, expires, role, refreshToken);
+    }
+
+    private static string Hash(string token)
+    {
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     }
 }

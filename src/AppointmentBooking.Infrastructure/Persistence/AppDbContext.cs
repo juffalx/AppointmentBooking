@@ -17,6 +17,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<WorkingHour> WorkingHours => Set<WorkingHour>();
     public DbSet<BlockedTime> BlockedTimes => Set<BlockedTime>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 }
 
 

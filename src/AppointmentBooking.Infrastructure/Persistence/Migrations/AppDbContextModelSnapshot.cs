@@ -125,6 +125,30 @@ namespace AppointmentBooking.Infrastructure.Persistence.Migrations
                     b.ToTable("ProviderProfiles");
                 });
 
+            modelBuilder.Entity("AppointmentBooking.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("AppointmentBooking.Domain.Entities.Service", b =>
                 {
                     b.Property<Guid>("Id")
