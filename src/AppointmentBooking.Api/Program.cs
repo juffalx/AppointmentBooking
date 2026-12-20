@@ -4,6 +4,8 @@ using System.Text.Json.Serialization;
 using AppointmentBooking.Api.Middleware;
 using AppointmentBooking.Api.Services;
 using AppointmentBooking.Application.Appointments;
+using AppointmentBooking.Application.Notifications;
+using AppointmentBooking.Application.Reviews;
 using AppointmentBooking.Application.Providers;
 using AppointmentBooking.Application.Auth;
 using AppointmentBooking.Application.Availability;
@@ -13,6 +15,8 @@ using AppointmentBooking.Application.Services;
 using AppointmentBooking.Domain.Entities;
 using AppointmentBooking.Domain.Enums;
 using AppointmentBooking.Infrastructure.Appointments;
+using AppointmentBooking.Infrastructure.Notifications;
+using AppointmentBooking.Infrastructure.Reviews;
 using AppointmentBooking.Infrastructure.Providers;
 using AppointmentBooking.Infrastructure.Availability;
 using AppointmentBooking.Infrastructure.Categories;
@@ -97,6 +101,8 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IServiceCatalog, ServiceCatalog>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IProviderService, ProviderService>();
 builder.Host.UseSerilog((context, config) => config
     .MinimumLevel.Information()
