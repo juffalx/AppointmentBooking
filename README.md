@@ -55,5 +55,18 @@ Clean Architecture: `Domain` (entities), `Application` (contracts and DTOs),
 
 ## Not done yet
 
-Refresh tokens, email verification, password reset, reviews, notifications,
-AI assistant, file upload, real-time, tests, Docker.
+Email verification, password reset, reschedule,
+AI assistant, file upload, real-time, Docker.
+
+## Added later
+| Area | Endpoint |
+|---|---|
+| Auth | `POST /api/auth/refresh`, `POST /api/auth/logout` (refresh token rotation) |
+| Providers | `GET/PUT /api/providers/me`, `GET /api/providers/{id}` |
+| Appointments | `PUT /api/appointments/{id}/complete` (provider, only after the end time) |
+| Reviews | `POST /api/appointments/{id}/review` (customer, completed only, once), `GET /api/providers/{id}/reviews` |
+| Notifications | `GET /api/notifications`, `PUT /api/notifications/{id}/read`, `PUT /api/notifications/read-all` |
+| Admin | `GET /api/admin/users`, `PUT /api/admin/users/{id}/disable`, `PUT /api/admin/users/{id}/enable` |
+
+An admin account is created at start from the secrets `Admin:Email` and `Admin:Password`.
+Disabled users cannot log in or refresh their token. Tests use an in-memory database.
