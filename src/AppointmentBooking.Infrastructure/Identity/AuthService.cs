@@ -66,6 +66,9 @@ public class AuthService : IAuthService
         if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
             throw new AppException("Email or password is wrong.", 401);
 
+        if (await _userManager.IsLockedOutAsync(user))
+            throw new AppException("This account is disabled.", 403);
+
         var roles = await _userManager.GetRolesAsync(user);
         return await IssueTokensAsync(user, roles.First());
     }
@@ -92,6 +95,9 @@ public class AuthService : IAuthService
             throw new AppException("Refresh token expired. Please log in again.", 401);
 
         var user = await _userManager.FindByIdAsync(stored.UserId.ToString());
+
+        if (user != null && await _userManager.IsLockedOutAsync(user))
+            throw new AppException("This account is disabled.", 403);
         if (user == null)
             throw new AppException("Invalid refresh token.", 401);
 
