@@ -53,6 +53,13 @@ public class AppointmentsController : ControllerBase
         return Ok(await _appointments.RejectAsync(id));
     }
 
+    [Authorize(Roles = nameof(UserRole.Provider))]
+    [HttpPut("appointments/{id:guid}/complete")]
+    public async Task<ActionResult<AppointmentResponse>> Complete(Guid id)
+    {
+        return Ok(await _appointments.CompleteAsync(id));
+    }
+
     [Authorize]
     [HttpPut("appointments/{id:guid}/cancel")]
     public async Task<ActionResult<AppointmentResponse>> Cancel(Guid id)

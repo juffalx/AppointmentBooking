@@ -8,4 +8,5 @@ public interface IAppointmentService
     Task<AppointmentResponse> ConfirmAsync(Guid id);
     Task<AppointmentResponse> RejectAsync(Guid id);
     Task<AppointmentResponse> CancelAsync(Guid id);
+    Task<AppointmentResponse> CompleteAsync(Guid id);
 }

@@ -3,6 +3,7 @@ using AppointmentBooking.Application.Common;
 using AppointmentBooking.Domain.Entities;
 using AppointmentBooking.Domain.Enums;
 using AppointmentBooking.Infrastructure.Persistence;
+using AppointmentBooking.Infrastructure.Notifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppointmentBooking.Infrastructure.Appointments;
@@ -70,6 +71,7 @@ public class AppointmentService : IAppointmentService
         };
 
         _db.Appointments.Add(appointment);
+        _db.Notify(provider.UserId, "New booking request", $"{service.Name} on {request.StartUtc:yyyy-MM-dd HH:mm} UTC.");
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
@@ -105,6 +107,11 @@ public class AppointmentService : IAppointmentService
         return ChangeStatusAsync(id, ActiveStatuses, AppointmentStatus.Cancelled, false);
     }
 
+    public Task<AppointmentResponse> CompleteAsync(Guid id)
+    {
+        return ChangeStatusAsync(id, new[] { AppointmentStatus.Confirmed }, AppointmentStatus.Completed, true);
+    }
+
     private async Task<AppointmentResponse> ChangeStatusAsync(
         Guid id, AppointmentStatus[] allowedFrom, AppointmentStatus to, bool providerOnly)
     {
@@ -122,7 +129,14 @@ public class AppointmentService : IAppointmentService
         if (!allowedFrom.Contains(appointment.Status))
             throw new AppException($"Cannot change status from {appointment.Status} to {to}.", 409);
 
+        if (to == AppointmentStatus.Completed && appointment.EndUtc > DateTime.UtcNow)
+            throw new AppException("The appointment has not ended yet.", 409);
+
         appointment.Status = to;
+
+        var notifyUserId = isProvider ? appointment.CustomerId : appointment.Provider!.UserId;
+        _db.Notify(notifyUserId, $"Appointment {to.ToString().ToLower()}",
+            $"{appointment.Service!.Name} on {appointment.StartUtc:yyyy-MM-dd HH:mm} UTC is now {to}.");
         await _db.SaveChangesAsync();
         return ToResponse(appointment, appointment.Service!.Name, appointment.Provider!.BusinessName);
     }
