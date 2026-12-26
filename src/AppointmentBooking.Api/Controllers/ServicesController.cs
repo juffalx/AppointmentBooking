@@ -52,4 +52,10 @@ public class ServicesController : ControllerBase
         await _services.DeleteAsync(id);
         return NoContent();
     }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ServiceResponse>> GetById(Guid id)
+    {
+        return Ok(await _services.GetByIdAsync(id));
+    }
 }

@@ -123,4 +123,18 @@ public class ServiceCatalog : IServiceCatalog
         return new ServiceResponse(s.Id, s.ProviderId, providerName,
             s.CategoryId, categoryName, s.Name, s.DurationMinutes, s.Price, s.IsActive);
     }
+
+    public async Task<ServiceResponse> GetByIdAsync(Guid id)
+    {
+        var service = await _db.Services
+            .Where(s => s.Id == id && s.IsActive)
+            .Select(s => new ServiceResponse(s.Id, s.ProviderId, s.Provider!.BusinessName,
+                s.CategoryId, s.Category!.Name, s.Name, s.DurationMinutes, s.Price, s.IsActive))
+            .FirstOrDefaultAsync();
+
+        if (service == null)
+            throw new AppException("Service not found.", 404);
+
+        return service;
+    }
 }
