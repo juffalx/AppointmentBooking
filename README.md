@@ -70,3 +70,10 @@ AI assistant, file upload, real-time, Docker.
 
 An admin account is created at start from the secrets `Admin:Email` and `Admin:Password`.
 Disabled users cannot log in or refresh their token. Tests use an in-memory database.
+
+## Frontend
+A Next.js app in the `frontend` folder. See `frontend/README.md`.
+1. Start the API.
+2. `cd frontend`, copy `.env.example` to `.env.local` and set `API_URL`.
+3. `npm install` then `npm run dev`, and open http://localhost:3000
+It talks to the API through a server-side proxy, and keeps the login tokens in httpOnly cookies.
