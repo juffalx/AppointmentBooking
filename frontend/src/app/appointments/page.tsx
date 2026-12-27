@@ -6,7 +6,7 @@ export default async function AppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{role === "Provider" ? "Appointments" : "My appointments"}</h1>
+      <h1 className="text-2xl font-bold text-slate-900">{role === "Provider" ? "Appointments" : "My appointments"}</h1>
       <AppointmentsList role={role} />
     </div>
   );

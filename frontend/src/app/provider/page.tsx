@@ -9,7 +9,7 @@ export default async function ProviderPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-semibold">My business</h1>
+      <h1 className="text-2xl font-bold text-slate-900">My business</h1>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Profile</h2>

@@ -28,12 +28,12 @@ export default async function ServicesPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Services</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Services</h1>
 
       <div className="flex flex-wrap gap-2">
         <Link
           href="/services"
-          className={`${chip} ${!categoryId ? "border-black bg-black text-white" : "border-gray-300 hover:bg-gray-100"}`}
+          className={`${chip} ${!categoryId ? "border-indigo-600 bg-indigo-600 text-white" : "border-gray-300 hover:bg-gray-100"}`}
         >
           All
         </Link>
@@ -41,7 +41,7 @@ export default async function ServicesPage({ searchParams }: Props) {
           <Link
             key={c.id}
             href={`/services?categoryId=${c.id}`}
-            className={`${chip} ${categoryId === String(c.id) ? "border-black bg-black text-white" : "border-gray-300 hover:bg-gray-100"}`}
+            className={`${chip} ${categoryId === String(c.id) ? "border-indigo-600 bg-indigo-600 text-white" : "border-gray-300 hover:bg-gray-100"}`}
           >
             {c.name}
           </Link>
@@ -53,13 +53,13 @@ export default async function ServicesPage({ searchParams }: Props) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((s) => (
-            <Link key={s.id} href={`/services/${s.id}`} className={`${cardClass} block hover:border-black`}>
-              <p className="text-xs uppercase tracking-wide text-gray-500">{s.categoryName}</p>
+            <Link key={s.id} href={`/services/${s.id}`} className={`${cardClass} block hover:border-indigo-400 hover:shadow-md`}>
+              <p className="inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{s.categoryName}</p>
               <h2 className="mt-1 text-lg font-semibold">{s.name}</h2>
               <p className="text-sm text-gray-600">{s.providerName}</p>
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span>{s.durationMinutes} min</span>
-                <span className="font-medium">{money(s.price)}</span>
+                <span className="font-semibold text-indigo-700">{money(s.price)}</span>
               </div>
             </Link>
           ))}

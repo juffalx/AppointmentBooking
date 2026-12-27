@@ -48,7 +48,7 @@ export default function NotificationsList() {
       )}
 
       {list.data.map((n) => (
-        <div key={n.id} className={`${cardClass} ${n.isRead ? "opacity-70" : "border-black"}`}>
+        <div key={n.id} className={`${cardClass} ${n.isRead ? "opacity-70" : "border-indigo-600"}`}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-medium">{n.title}</p>

@@ -19,12 +19,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       </Link>
 
       <div className={cardClass}>
-        <p className="text-xs uppercase tracking-wide text-gray-500">{service.categoryName}</p>
-        <h1 className="mt-1 text-2xl font-semibold">{service.name}</h1>
+        <p className="inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{service.categoryName}</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900">{service.name}</h1>
         <p className="text-gray-600">by {service.providerName}</p>
         <div className="mt-4 flex gap-6 text-sm">
           <span>{service.durationMinutes} minutes</span>
-          <span className="font-medium">{money(service.price)}</span>
+          <span className="font-semibold text-indigo-700">{money(service.price)}</span>
           <span>
             {reviews.count === 0 ? "No reviews yet" : `${reviews.averageRating} / 5 (${reviews.count} reviews)`}
           </span>

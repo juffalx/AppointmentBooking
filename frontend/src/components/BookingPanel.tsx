@@ -79,7 +79,7 @@ export default function BookingPanel({ serviceId, role }: { serviceId: string; r
                     }}
                     className={`rounded border px-3 py-1 text-sm ${
                       selected?.startUtc === slot.startUtc
-                        ? "border-black bg-black text-white"
+                        ? "border-indigo-600 bg-indigo-600 text-white"
                         : "border-gray-300 hover:bg-gray-100"
                     }`}
                   >

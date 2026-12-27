@@ -27,13 +27,13 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
         <p className="text-gray-600">You are signed in as {role}.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
-          <Link key={c.href} href={c.href} className={`${cardClass} block hover:border-black`}>
+          <Link key={c.href} href={c.href} className={`${cardClass} block hover:border-indigo-400 hover:shadow-md`}>
             <h2 className="font-semibold">{c.title}</h2>
             <p className="mt-1 text-sm text-gray-600">{c.text}</p>
           </Link>

@@ -6,7 +6,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Users</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Users</h1>
       <UsersTable />
     </div>
   );

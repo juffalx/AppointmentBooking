@@ -15,7 +15,7 @@ export default function NotificationBell() {
   const count = data?.length ?? 0;
 
   return (
-    <Link href="/notifications" className="text-gray-600 hover:text-black">
+    <Link href="/notifications" className="text-gray-600 hover:text-indigo-600">
       Notifications
       {count > 0 && <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">{count}</span>}
     </Link>

@@ -16,18 +16,23 @@ function linksFor(role: string | null): NavLink[] {
   return [];
 }
 
+const link = "text-slate-600 transition hover:text-indigo-600";
+
 export default function Navbar({ role }: { role: string | null }) {
   return (
-    <header className="border-b border-gray-200 bg-white">
+    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-6 px-4 py-3 text-sm">
-        <Link href="/" className="font-semibold">
+        <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
+            A
+          </span>
           Appointment Booking
         </Link>
-        <Link href="/services" className="text-gray-600 hover:text-black">
+        <Link href="/services" className={link}>
           Services
         </Link>
         {linksFor(role).map((l) => (
-          <Link key={l.href} href={l.href} className="text-gray-600 hover:text-black">
+          <Link key={l.href} href={l.href} className={link}>
             {l.label}
           </Link>
         ))}
@@ -35,18 +40,21 @@ export default function Navbar({ role }: { role: string | null }) {
           {role ? (
             <>
               <NotificationBell />
-              <Link href="/dashboard" className="text-gray-600 hover:text-black">
+              <Link href="/dashboard" className={link}>
                 Dashboard
               </Link>
-              <span className="rounded bg-gray-100 px-2 py-1">{role}</span>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">{role}</span>
               <LogoutButton />
             </>
           ) : (
             <>
-              <Link href="/login" className="text-gray-600 hover:text-black">
+              <Link href="/login" className={link}>
                 Login
               </Link>
-              <Link href="/register" className="rounded bg-black px-3 py-1 text-white hover:bg-gray-800">
+              <Link
+                href="/register"
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white transition hover:bg-indigo-700"
+              >
                 Register
               </Link>
             </>
